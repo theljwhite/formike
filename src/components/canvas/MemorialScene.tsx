@@ -26,6 +26,8 @@ export function MemorialScene({ children }: MemorialSceneProps) {
           imageUrl="/images/mikefootball1.jpg"
           zoneId="sanctuary"
           focusOffset={[0.51, 0.56]}
+          topText="Rest in Peace"
+          bottomText="Michael Linkenhoker"
         />
       </Suspense>
       {children}

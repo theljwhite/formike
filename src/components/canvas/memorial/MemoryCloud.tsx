@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { CLOUD_CONFIG, MEMORIAL_ZONES } from "@/config/environment";
 import type { MemorialZoneId } from "@/types";
 import { ResponsiveRig } from "../ResponsiveRig";
+import { CurvedArcText } from "./CurvedArcText";
 
 const MEMORY_CLOUD_VERTEX_SHADER = /* glsl */ `
   varying vec2 vUv;
@@ -125,14 +126,24 @@ export interface MemoryCloudProps {
   opacity?: number;
   /** Gentle float animation speed multiplier. */
   floatSpeed?: number;
+  /** Optional text arched above the cloud memory. */
+  topText?: string;
+  /** Optional text curved underneath the cloud memory. */
+  bottomText?: string;
+  /** Optional custom font URL (e.g. a `.ttf`/`.woff` placed in `public/fonts/`). */
+  textFont?: string;
+  /** Color of the arched cloud text. */
+  textColor?: string;
+  /** Soft halo color behind the arched cloud text. */
+  textOutlineColor?: string;
 }
 
 const PLANE_ASPECT = 1.08;
 
 /**
  * Renders a photograph as a soft, living cloud memory framed by billowing
- * Drei `<Clouds>` puffs. Built to be reusable across future user-uploaded
- * photos in any memorial zone.
+ * Drei `<Clouds>` puffs and optional circular arc lettering. Built to be
+ * reusable across future user-uploaded photos in any memorial zone.
  */
 export function MemoryCloud({
   imageUrl,
@@ -143,6 +154,11 @@ export function MemoryCloud({
   focusOffset = [0.51, 0.56],
   opacity = 0.96,
   floatSpeed = 0.38,
+  topText,
+  bottomText,
+  textFont,
+  textColor = "#ffffff",
+  textOutlineColor = "#5b8ec4",
 }: MemoryCloudProps) {
   const floatGroupRef = useRef<THREE.Group | null>(null);
   const [photoTexture, cloudMaskTexture] = useTexture([imageUrl, cloudMaskUrl]);
@@ -152,7 +168,12 @@ export function MemoryCloud({
 
   const imageAspect = useMemo(() => {
     const img = photoTexture.image as
-      | { naturalWidth?: number; naturalHeight?: number; width?: number; height?: number }
+      | {
+          naturalWidth?: number;
+          naturalHeight?: number;
+          width?: number;
+          height?: number;
+        }
       | undefined;
     const width = img?.naturalWidth ?? img?.width ?? 1;
     const height = img?.naturalHeight ?? img?.height ?? 1;
@@ -161,7 +182,10 @@ export function MemoryCloud({
 
   const focusX = focusOffset[0];
   const focusY = focusOffset[1];
-  const meshRef = useRef<THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial> | null>(null);
+  const meshRef = useRef<THREE.Mesh<
+    THREE.PlaneGeometry,
+    THREE.ShaderMaterial
+  > | null>(null);
 
   const shaderMaterial = useMemo(() => {
     return new THREE.ShaderMaterial({
@@ -284,6 +308,34 @@ export function MemoryCloud({
           >
             <planeGeometry args={[planeWidth, planeHeight]} />
           </mesh>
+
+          {topText && (
+            <CurvedArcText
+              text={topText}
+              radius={size * 0.54}
+              placement="top"
+              // fontSize={size * 0.08}
+              fontSize={size * 0.12}
+              font={textFont}
+              color={textColor}
+              outlineColor={textOutlineColor}
+              letterSpacing={1.08}
+            />
+          )}
+
+          {bottomText && (
+            <CurvedArcText
+              text={bottomText}
+              radius={size * 0.56}
+              placement="bottom"
+              // fontSize={size * 0.076}
+              fontSize={size * 0.115}
+              font={textFont}
+              color={textColor}
+              outlineColor={textOutlineColor}
+              letterSpacing={1.08}
+            />
+          )}
         </Billboard>
       </group>
     </ResponsiveRig>
