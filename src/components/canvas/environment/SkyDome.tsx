@@ -45,13 +45,13 @@ const SKY_FRAGMENT_SHADER = /* glsl */ `
     vec3 color = y >= 0.0 ? upperSky : lowerSky;
 
     // Soft atmospheric horizon haze band.
-    float horizonGlow = exp(-abs(y) * 9.0) * 0.16;
+    float horizonGlow = exp(-abs(y) * 9.0) * 0.1;
     color = mix(color, uHorizonColor, horizonGlow);
 
     // Gentle sunlit scattering halo aligned with the key directional light.
     float sunDot = max(dot(dir, normalize(uSunDirection)), 0.0);
-    float wideHalo = pow(sunDot, 6.0) * 0.2;
-    float tightCore = pow(sunDot, 96.0) * 0.38;
+    float wideHalo = pow(sunDot, 6.0) * 0.12;
+    float tightCore = pow(sunDot, 96.0) * 0.28;
     color += uSunGlowColor * (wideHalo + tightCore);
 
     color += (hash(gl_FragCoord.xy) - 0.5) / 255.0;

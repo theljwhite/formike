@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: #c7d6df;
+  --background: #8ab9e2;
   --foreground: #1e293b;
   --safe-area-top: env(safe-area-inset-top, 0px);
   --safe-area-right: env(safe-area-inset-right, 0px);

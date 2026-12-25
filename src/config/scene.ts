@@ -8,8 +8,8 @@ export const VIEWPORT_BREAKPOINTS = {
 } as const;
 
 export const SCENE_CONFIG = {
-  /** Base canvas clear color matching the serene misty sky to prevent flashes. */
-  backgroundColor: "#9cc7e2ff",
+  /** Base canvas clear color matching the serene sky blue to prevent flashes. */
+  backgroundColor: "#8ab9e2",
 
   /** Responsive pixel ratio bounds passed to R3F and adjusted by PerformanceMonitor. */
   dpr: {

@@ -2,19 +2,19 @@ import type { DeviceTier, MemorialZoneAnchor } from "@/types";
 
 export const SKY_CONFIG = {
   radius: 260,
-  /** Direction pointing toward the soft warm glow in the misty sky dome. */
+  /** Direction pointing toward the soft warm glow in the sky dome. */
   sunDirection: [-0.52, 0.24, -0.82] as const,
   colors: {
-    zenith: "#d8b4b4ff",
-    midSky: "#c7d6df",
-    horizon: "#eee9e6",
-    nadir: "#d4dfe6",
-    sunGlow: "#ffe7d6",
+    zenith: "#5b94cc",
+    midSky: "#8ab9e2",
+    horizon: "#d4e4f2",
+    nadir: "#9ac1e2",
+    sunGlow: "#ffe9d6",
   },
 } as const;
 
 export const FOG_CONFIG = {
-  color: "#d9e1e6",
+  color: "#bcd5eb",
   near: 46,
   far: 170,
 } as const;
