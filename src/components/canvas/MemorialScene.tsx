@@ -1,8 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { CameraRig } from "./CameraRig";
 import { MemorialEnvironment } from "./environment";
+import { MemoryCloud } from "./memorial";
 import { ResponsiveCamera } from "./ResponsiveCamera";
 
 interface MemorialSceneProps {
@@ -12,7 +13,7 @@ interface MemorialSceneProps {
 /**
  * Root 3D scene mounted inside the fullscreen canvas.
  * Renders the serene pastel sky and cloud environment with smooth 360° camera
- * controls and open clearings reserved for future memorial spaces.
+ * controls and the default sanctuary memory cloud for Michael Linkenhoker.
  */
 export function MemorialScene({ children }: MemorialSceneProps) {
   return (
@@ -20,6 +21,13 @@ export function MemorialScene({ children }: MemorialSceneProps) {
       <ResponsiveCamera />
       <CameraRig />
       <MemorialEnvironment />
+      <Suspense fallback={null}>
+        <MemoryCloud
+          imageUrl="/images/mikefootball1.jpg"
+          zoneId="sanctuary"
+          focusOffset={[0.51, 0.56]}
+        />
+      </Suspense>
       {children}
     </>
   );

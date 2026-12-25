@@ -5,6 +5,7 @@ export {
   MemorialEnvironment,
   SkyDome,
 } from "./environment";
+export { MemoryCloud, type MemoryCloudProps } from "./memorial";
 export { MemorialScene } from "./MemorialScene";
 export { ResponsiveCamera } from "./ResponsiveCamera";
 export { ResponsiveRig } from "./ResponsiveRig";
