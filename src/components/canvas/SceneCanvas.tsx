@@ -1,6 +1,13 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Canvas, type RootState } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import { SCENE_CONFIG } from "@/config/scene";

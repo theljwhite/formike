@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { SCENE_CONFIG } from "@/config/scene";
+import { CameraRig } from "./CameraRig";
+import { MemorialEnvironment } from "./environment";
 import { ResponsiveCamera } from "./ResponsiveCamera";
 
 interface MemorialSceneProps {
@@ -10,14 +11,15 @@ interface MemorialSceneProps {
 
 /**
  * Root 3D scene mounted inside the fullscreen canvas.
- * Intentionally a clean blank slate ready for lighting, environment,
- * interactive experiences, and uploaded memorial media.
+ * Renders the serene pastel sky and cloud environment with smooth 360° camera
+ * controls and open clearings reserved for future memorial spaces.
  */
 export function MemorialScene({ children }: MemorialSceneProps) {
   return (
     <>
-      <color attach="background" args={[SCENE_CONFIG.backgroundColor]} />
       <ResponsiveCamera />
+      <CameraRig />
+      <MemorialEnvironment />
       {children}
     </>
   );

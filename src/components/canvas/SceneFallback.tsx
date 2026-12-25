@@ -25,12 +25,12 @@ export function SceneFallback({
         <h2 className="text-lg font-medium tracking-tight text-foreground">
           {title}
         </h2>
-        <p className="text-sm leading-relaxed text-zinc-400">{message}</p>
+        <p className="text-sm leading-relaxed text-slate-600">{message}</p>
         {onRetry ? (
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex items-center justify-center rounded-full border border-white/15 bg-white/5 px-5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/40"
+            className="inline-flex items-center justify-center rounded-full border border-slate-900/15 bg-white/50 px-5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-white/75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900/40"
           >
             Try again
           </button>

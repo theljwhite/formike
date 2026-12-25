@@ -8,8 +8,8 @@ export const VIEWPORT_BREAKPOINTS = {
 } as const;
 
 export const SCENE_CONFIG = {
-  /** Base canvas clear color matching the document background to prevent flashes. */
-  backgroundColor: "#0a0b0f",
+  /** Base canvas clear color matching the serene misty sky to prevent flashes. */
+  backgroundColor: "#9cc7e2ff",
 
   /** Responsive pixel ratio bounds passed to R3F and adjusted by PerformanceMonitor. */
   dpr: {
@@ -20,12 +20,13 @@ export const SCENE_CONFIG = {
 
   /** Base camera parameters optimized for landscape and expanded automatically in portrait. */
   camera: {
-    baseFov: 45,
-    maxPortraitFov: 72,
+    baseFov: 50,
+    maxPortraitFov: 74,
     referenceAspect: 16 / 9,
-    near: 0.1,
-    far: 1000,
-    position: [0, 0, 8] as const,
+    near: 0.25,
+    far: 600,
+    position: [0, 3.5, 28] as const,
+    target: [0, 2, 0] as const,
   },
 
   /** WebGLRenderer options applied to the primary canvas. */
@@ -34,7 +35,7 @@ export const SCENE_CONFIG = {
     alpha: false,
     powerPreference: "high-performance" as WebGLPowerPreference,
     toneMapping: THREE.ACESFilmicToneMapping,
-    toneMappingExposure: 1,
+    toneMappingExposure: 1.0,
   },
 
   /** Reference viewport width in world units for responsive 3D model scaling. */

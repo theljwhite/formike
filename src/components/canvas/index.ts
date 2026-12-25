@@ -1,3 +1,10 @@
+export { CameraRig } from "./CameraRig";
+export {
+  AtmosphereLighting,
+  CloudField,
+  MemorialEnvironment,
+  SkyDome,
+} from "./environment";
 export { MemorialScene } from "./MemorialScene";
 export { ResponsiveCamera } from "./ResponsiveCamera";
 export { ResponsiveRig } from "./ResponsiveRig";

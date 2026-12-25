@@ -1,5 +1,7 @@
 export type {
   DeviceTier,
+  MemorialZoneAnchor,
+  MemorialZoneId,
   Orientation,
   OverlayPosition,
   ResponsiveScaleMap,

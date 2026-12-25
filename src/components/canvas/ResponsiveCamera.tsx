@@ -9,20 +9,20 @@ interface ResponsiveCameraProps {
   maxPortraitFov?: number;
   near?: number;
   far?: number;
-  position?: readonly [number, number, number];
 }
 
 /**
  * Keeps horizontal scene framing balanced across landscape desktops,
  * tablets, and narrow portrait phones by gently widening vertical FOV
  * when the viewport aspect drops below 1:1.
+ * Position and target are owned by `CameraRig` so resizes never snap
+ * the user's current orbit view.
  */
 export function ResponsiveCamera({
   baseFov = SCENE_CONFIG.camera.baseFov,
   maxPortraitFov = SCENE_CONFIG.camera.maxPortraitFov,
   near = SCENE_CONFIG.camera.near,
   far = SCENE_CONFIG.camera.far,
-  position = SCENE_CONFIG.camera.position,
 }: ResponsiveCameraProps) {
   const size = useThree((state) => state.size);
   const aspect = size.width / Math.max(size.height, 1);
@@ -33,13 +33,5 @@ export function ResponsiveCamera({
       ? Math.min(maxPortraitFov, baseFov / Math.pow(aspect, 0.5))
       : baseFov;
 
-  return (
-    <PerspectiveCamera
-      makeDefault
-      fov={fov}
-      near={near}
-      far={far}
-      position={[position[0], position[1], position[2]]}
-    />
-  );
+  return <PerspectiveCamera makeDefault fov={fov} near={near} far={far} />;
 }
