@@ -1,6 +1,8 @@
 "use client";
 
 import { Suspense, type ReactNode } from "react";
+import type { CameraControlsImpl } from "@react-three/drei";
+import type { CameraInteractionMode } from "@/types";
 import { CameraRig } from "./CameraRig";
 import { MemorialEnvironment } from "./environment";
 import { MemoryCloud } from "./memorial";
@@ -8,6 +10,8 @@ import { ResponsiveCamera } from "./ResponsiveCamera";
 
 interface MemorialSceneProps {
   children?: ReactNode;
+  cameraMode?: CameraInteractionMode;
+  onCameraReady?: (controls: CameraControlsImpl | null) => void;
 }
 
 /**
@@ -15,11 +19,15 @@ interface MemorialSceneProps {
  * Renders the serene pastel sky and cloud environment with smooth 360° camera
  * controls and the default sanctuary memory cloud for Michael Linkenhoker.
  */
-export function MemorialScene({ children }: MemorialSceneProps) {
+export function MemorialScene({
+  children,
+  cameraMode = "orbit",
+  onCameraReady,
+}: MemorialSceneProps) {
   return (
     <>
       <ResponsiveCamera />
-      <CameraRig />
+      <CameraRig mode={cameraMode} onReady={onCameraReady} />
       <MemorialEnvironment />
       <Suspense fallback={null}>
         <MemoryCloud

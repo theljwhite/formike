@@ -9,9 +9,10 @@ import {
   type ReactNode,
 } from "react";
 import { Canvas, type RootState } from "@react-three/fiber";
-import { PerformanceMonitor } from "@react-three/drei";
+import { PerformanceMonitor, type CameraControlsImpl } from "@react-three/drei";
 import { SCENE_CONFIG } from "@/config/scene";
 import { useWebGLSupport } from "@/hooks";
+import type { CameraInteractionMode } from "@/types";
 import { MemorialScene } from "./MemorialScene";
 import { SceneErrorBoundary } from "./SceneErrorBoundary";
 import { SceneFallback } from "./SceneFallback";
@@ -19,6 +20,8 @@ import { SceneFallback } from "./SceneFallback";
 interface SceneCanvasProps {
   children?: ReactNode;
   ariaLabel?: string;
+  cameraMode?: CameraInteractionMode;
+  onCameraReady?: (controls: CameraControlsImpl | null) => void;
 }
 
 /**
@@ -29,6 +32,8 @@ interface SceneCanvasProps {
 export function SceneCanvas({
   children,
   ariaLabel = "Interactive 3D memorial space for Michael Linkenhoker",
+  cameraMode = "orbit",
+  onCameraReady,
 }: SceneCanvasProps) {
   const isWebGLSupported = useWebGLSupport();
   const [dpr, setDpr] = useState<number>(SCENE_CONFIG.dpr.max);
@@ -116,7 +121,12 @@ export function SceneCanvas({
             onDecline={() => setDpr(SCENE_CONFIG.dpr.min)}
           />
           <Suspense fallback={null}>
-            <MemorialScene>{children}</MemorialScene>
+            <MemorialScene
+              cameraMode={cameraMode}
+              onCameraReady={onCameraReady}
+            >
+              {children}
+            </MemorialScene>
           </Suspense>
         </Canvas>
 

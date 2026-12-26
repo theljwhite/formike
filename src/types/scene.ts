@@ -34,6 +34,8 @@ export type MemorialZoneId =
   | "overlook-north"
   | "meadow-south";
 
+export type CameraInteractionMode = "orbit" | "pan";
+
 export interface MemorialZoneAnchor {
   id: MemorialZoneId;
   /** World-space center reserved for future interactive models or media. */
