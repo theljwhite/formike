@@ -156,9 +156,11 @@ export function MemoryCloud({
   floatSpeed = 0.38,
   topText,
   bottomText,
-  textFont,
+  textFont = "/fonts/Cloudlike.ttf",
+  // textColor = "#ffffff",
+  // textOutlineColor = "#5b8ec4",
   textColor = "#ffffff",
-  textOutlineColor = "#5b8ec4",
+  textOutlineColor = "#002C5B",
 }: MemoryCloudProps) {
   const floatGroupRef = useRef<THREE.Group | null>(null);
   const [photoTexture, cloudMaskTexture] = useTexture([imageUrl, cloudMaskUrl]);
