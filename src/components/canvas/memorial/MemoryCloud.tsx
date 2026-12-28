@@ -8,6 +8,7 @@ import { CLOUD_CONFIG, MEMORIAL_ZONES } from "@/config/environment";
 import type { MemorialZoneId } from "@/types";
 import { ResponsiveRig } from "../ResponsiveRig";
 import { CurvedArcText } from "./CurvedArcText";
+import { CloudBackglow, MemoryCloudAura } from "./MemoryCloudAura";
 
 const MEMORY_CLOUD_VERTEX_SHADER = /* glsl */ `
   varying vec2 vUv;
@@ -136,6 +137,8 @@ export interface MemoryCloudProps {
   textColor?: string;
   /** Soft halo color behind the arched cloud text. */
   textOutlineColor?: string;
+  /** Toggle layered sparkles, sunlit backglow, halo rings, and crystal motes. */
+  showAura?: boolean;
 }
 
 const PLANE_ASPECT = 1.08;
@@ -161,6 +164,7 @@ export function MemoryCloud({
   // textOutlineColor = "#5b8ec4",
   textColor = "#ffffff",
   textOutlineColor = "#002C5B",
+  showAura = true,
 }: MemoryCloudProps) {
   const floatGroupRef = useRef<THREE.Group | null>(null);
   const [photoTexture, cloudMaskTexture] = useTexture([imageUrl, cloudMaskUrl]);
@@ -221,6 +225,7 @@ export function MemoryCloud({
     }
     if (floatGroupRef.current) {
       floatGroupRef.current.position.y = Math.sin(t * floatSpeed) * 0.32;
+      floatGroupRef.current.position.x = Math.cos(t * floatSpeed * 0.55) * 0.14;
     }
   });
 
@@ -238,6 +243,7 @@ export function MemoryCloud({
     >
       <group ref={floatGroupRef} name={`memory-cloud-${zoneId}`}>
         <Billboard follow lockX={false} lockY={false} lockZ={false}>
+          {showAura ? <CloudBackglow size={size} /> : null}
           {/* Real 3D cloud puff wreath nestled softly behind & around the photo */}
           <Clouds
             material={THREE.MeshBasicMaterial}
@@ -339,6 +345,8 @@ export function MemoryCloud({
             />
           )}
         </Billboard>
+
+        {showAura ? <MemoryCloudAura size={size} /> : null}
       </group>
     </ResponsiveRig>
   );
