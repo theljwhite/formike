@@ -4,8 +4,12 @@ import { useEffect, useMemo, useRef } from "react";
 import { Billboard, Cloud, Clouds, useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { CLOUD_CONFIG, MEMORIAL_ZONES } from "@/config/environment";
-import type { MemorialZoneId } from "@/types";
+import {
+  CLOUD_CONFIG,
+  MEMORIAL_ZONES,
+  SKY_MOOD_PRESETS,
+} from "@/config/environment";
+import type { MemorialZoneId, SkyMood } from "@/types";
 import { ResponsiveRig } from "../ResponsiveRig";
 import { CurvedArcText } from "./CurvedArcText";
 import { CloudBackglow, MemoryCloudAura } from "./MemoryCloudAura";
@@ -139,6 +143,8 @@ export interface MemoryCloudProps {
   textOutlineColor?: string;
   /** Toggle layered sparkles, sunlit backglow, halo rings, and crystal motes. */
   showAura?: boolean;
+  /** Active sky mood adjusting the cloud vapor and backglow tint. */
+  skyMood?: SkyMood;
 }
 
 const PLANE_ASPECT = 1.08;
@@ -165,8 +171,11 @@ export function MemoryCloud({
   textColor = "#ffffff",
   textOutlineColor = "#002C5B",
   showAura = true,
+  skyMood = "daylight",
 }: MemoryCloudProps) {
   const floatGroupRef = useRef<THREE.Group | null>(null);
+  const cloudsGroupRef = useRef<THREE.Group | null>(null);
+  const cloudMaterialRef = useRef<THREE.MeshBasicMaterial | null>(null);
   const [photoTexture, cloudMaskTexture] = useTexture([imageUrl, cloudMaskUrl]);
 
   const zone = MEMORIAL_ZONES[zoneId];
@@ -212,17 +221,49 @@ export function MemoryCloud({
     });
   }, [cloudMaskTexture, focusX, focusY, imageAspect, opacity, photoTexture]);
 
+  const targets = useMemo(() => {
+    const preset = SKY_MOOD_PRESETS[skyMood];
+    return {
+      cloudTint: new THREE.Color(preset.memoryCloudTint),
+      vaporSrgb: new THREE.Vector3(...preset.memoryCloudVaporSrgb),
+    };
+  }, [skyMood]);
+
   useEffect(() => {
     return () => {
       shaderMaterial.dispose();
     };
   }, [shaderMaterial]);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     const t = clock.getElapsedTime();
+    const safeDelta = Math.min(delta, 0.1);
+    const alpha = 1 - Math.exp(-safeDelta * 2.6);
+
     if (meshRef.current) {
       meshRef.current.material.uniforms.uTime.value = t;
+      meshRef.current.material.uniforms.uVaporColor.value.lerp(
+        targets.vaporSrgb,
+        alpha,
+      );
     }
+
+    if (!cloudMaterialRef.current && cloudsGroupRef.current) {
+      cloudsGroupRef.current.traverse((obj) => {
+        if (
+          !cloudMaterialRef.current &&
+          obj instanceof THREE.InstancedMesh &&
+          obj.material instanceof THREE.MeshBasicMaterial
+        ) {
+          cloudMaterialRef.current = obj.material;
+        }
+      });
+    }
+
+    if (cloudMaterialRef.current) {
+      cloudMaterialRef.current.color.lerp(targets.cloudTint, alpha);
+    }
+
     if (floatGroupRef.current) {
       floatGroupRef.current.position.y = Math.sin(t * floatSpeed) * 0.32;
       floatGroupRef.current.position.x = Math.cos(t * floatSpeed * 0.55) * 0.14;
@@ -243,9 +284,10 @@ export function MemoryCloud({
     >
       <group ref={floatGroupRef} name={`memory-cloud-${zoneId}`}>
         <Billboard follow lockX={false} lockY={false} lockZ={false}>
-          {showAura ? <CloudBackglow size={size} /> : null}
+          {showAura ? <CloudBackglow size={size} skyMood={skyMood} /> : null}
           {/* Real 3D cloud puff wreath nestled softly behind & around the photo */}
           <Clouds
+            ref={cloudsGroupRef}
             material={THREE.MeshBasicMaterial}
             texture={cloudMaskUrl}
             limit={48}

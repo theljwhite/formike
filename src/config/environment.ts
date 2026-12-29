@@ -1,4 +1,5 @@
-import type { DeviceTier, MemorialZoneAnchor } from "@/types";
+import type { DeviceTier, MemorialZoneAnchor, SkyMood } from "@/types";
+import { SCENE_CONFIG } from "./scene";
 
 export const SKY_CONFIG = {
   radius: 260,
@@ -435,3 +436,156 @@ export const MEMORIAL_ZONES: Record<
     clearanceRadius: 10,
   },
 };
+
+export interface SkyMoodPreset {
+  backgroundColor: string;
+  fogColor: string;
+  sky: {
+    zenith: string;
+    midSky: string;
+    horizon: string;
+    nadir: string;
+    sunGlow: string;
+    sunDirection: readonly [number, number, number];
+    sunHaloStrength: number;
+    sunCoreStrength: number;
+  };
+  lighting: {
+    ambientColor: string;
+    ambientIntensity: number;
+    hemisphereSky: string;
+    hemisphereGround: string;
+    hemisphereIntensity: number;
+    keyColor: string;
+    keyIntensity: number;
+    fillColor: string;
+    fillIntensity: number;
+  };
+  cloudFieldTint: string;
+  memoryCloudTint: string;
+  /** sRGB 0..1 vapor color (MemoryCloud fragment shader writes sRGB directly). */
+  memoryCloudVaporSrgb: readonly [number, number, number];
+  backglow: {
+    innerColor: string;
+    outerColor: string;
+    intensity: number;
+  };
+  starOpacity: number;
+}
+
+export const SKY_MOOD_PRESETS: Record<SkyMood, SkyMoodPreset> = {
+  daylight: {
+    backgroundColor: SCENE_CONFIG.backgroundColor,
+    fogColor: FOG_CONFIG.color,
+    sky: {
+      zenith: SKY_CONFIG.colors.zenith,
+      midSky: SKY_CONFIG.colors.midSky,
+      horizon: SKY_CONFIG.colors.horizon,
+      nadir: SKY_CONFIG.colors.nadir,
+      sunGlow: SKY_CONFIG.colors.sunGlow,
+      sunDirection: SKY_CONFIG.sunDirection,
+      sunHaloStrength: 0.12,
+      sunCoreStrength: 0.28,
+    },
+    lighting: {
+      ambientColor: LIGHTING_CONFIG.ambient.color,
+      ambientIntensity: LIGHTING_CONFIG.ambient.intensity,
+      hemisphereSky: LIGHTING_CONFIG.hemisphere.skyColor,
+      hemisphereGround: LIGHTING_CONFIG.hemisphere.groundColor,
+      hemisphereIntensity: LIGHTING_CONFIG.hemisphere.intensity,
+      keyColor: LIGHTING_CONFIG.key.color,
+      keyIntensity: LIGHTING_CONFIG.key.intensity,
+      fillColor: LIGHTING_CONFIG.fill.color,
+      fillIntensity: LIGHTING_CONFIG.fill.intensity,
+    },
+    cloudFieldTint: "#ffffff",
+    memoryCloudTint: "#ffffff",
+    memoryCloudVaporSrgb: [0.99, 0.98, 0.97],
+    backglow: {
+      innerColor: "#fff1d4",
+      outerColor: "#ffd7b0",
+      intensity: 1.0,
+    },
+    starOpacity: 0,
+  },
+  "golden-hour": {
+    backgroundColor: "#c97b84",
+    fogColor: "#ebb096",
+    sky: {
+      zenith: "#4a5586",
+      midSky: "#c97b84",
+      horizon: "#ffbe85",
+      nadir: "#b57580",
+      sunGlow: "#ffd28a",
+      sunDirection: [-0.58, 0.09, -0.81],
+      sunHaloStrength: 0.26,
+      sunCoreStrength: 0.45,
+    },
+    lighting: {
+      ambientColor: "#ffe4cc",
+      ambientIntensity: 1.25,
+      hemisphereSky: "#ffb98a",
+      hemisphereGround: "#c27c88",
+      hemisphereIntensity: 1.15,
+      keyColor: "#ffcc88",
+      keyIntensity: 1.55,
+      fillColor: "#d9a4b8",
+      fillIntensity: 0.7,
+    },
+    cloudFieldTint: "#ffc9a8",
+    memoryCloudTint: "#ffead4",
+    memoryCloudVaporSrgb: [1.0, 0.92, 0.84],
+    backglow: {
+      innerColor: "#ffe3a8",
+      outerColor: "#ff9e70",
+      intensity: 1.3,
+    },
+    starOpacity: 0.22,
+  },
+  twilight: {
+    backgroundColor: "#16264a",
+    fogColor: "#1d2f56",
+    sky: {
+      zenith: "#091126",
+      midSky: "#16264a",
+      horizon: "#2c426e",
+      nadir: "#101b36",
+      sunGlow: "#9ec2ff",
+      sunDirection: [0.42, 0.42, -0.8],
+      sunHaloStrength: 0.18,
+      sunCoreStrength: 0.35,
+    },
+    lighting: {
+      ambientColor: "#9cb8e8",
+      ambientIntensity: 0.95,
+      hemisphereSky: "#6f8fc9",
+      hemisphereGround: "#28375c",
+      hemisphereIntensity: 0.9,
+      keyColor: "#cfe2ff",
+      keyIntensity: 1.15,
+      fillColor: "#8ba4d6",
+      fillIntensity: 0.65,
+    },
+    cloudFieldTint: "#4b608c",
+    memoryCloudTint: "#b9ccf0",
+    memoryCloudVaporSrgb: [0.8, 0.86, 0.96],
+    backglow: {
+      innerColor: "#fff0cc",
+      outerColor: "#8fb8ff",
+      intensity: 1.45,
+    },
+    starOpacity: 1.0,
+  },
+};
+
+export interface SkyMoodOption {
+  id: SkyMood;
+  label: string;
+  shortLabel: string;
+}
+
+export const SKY_MOOD_OPTIONS: readonly SkyMoodOption[] = [
+  { id: "daylight", label: "Daylight", shortLabel: "Day" },
+  { id: "golden-hour", label: "Golden Hour", shortLabel: "Golden" },
+  { id: "twilight", label: "Starry Twilight", shortLabel: "Twilight" },
+] as const;

@@ -7,5 +7,6 @@ export type {
   OverlayPosition,
   ResponsiveScaleMap,
   ResponsiveVector3Map,
+  SkyMood,
   ViewportMetrics,
 } from "./scene";

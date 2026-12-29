@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { SKY_MOOD_PRESETS } from "@/config/environment";
 import { VIEWPORT_BREAKPOINTS } from "@/config/scene";
-import type { DeviceTier } from "@/types";
+import type { DeviceTier, SkyMood } from "@/types";
 
 const BACKGLOW_VERTEX_SHADER = /* glsl */ `
   varying vec2 vUv;
@@ -17,6 +18,7 @@ const BACKGLOW_VERTEX_SHADER = /* glsl */ `
 
 const BACKGLOW_FRAGMENT_SHADER = /* glsl */ `
   uniform float uTime;
+  uniform float uIntensity;
   uniform vec3 uInnerColor;
   uniform vec3 uOuterColor;
 
@@ -35,7 +37,7 @@ const BACKGLOW_FRAGMENT_SHADER = /* glsl */ `
     float rays = mix(rayA, rayB, 0.45) * rayMask * 0.28;
 
     float breath = 0.88 + 0.12 * sin(uTime * 0.65);
-    float alpha = (glow * 0.28 + rays * 0.18) * breath;
+    float alpha = (glow * 0.28 + rays * 0.18) * breath * uIntensity;
 
     if (alpha < 0.003) {
       discard;
@@ -324,19 +326,25 @@ function HaloSparkles({
 export interface CloudBackglowProps {
   /** Base world size of the parent memory cloud. */
   size: number;
+  /** Active sky mood driving the glow tint and intensity. */
+  skyMood?: SkyMood;
 }
 
 /**
  * Soft sunlit radial aura with slowly rotating harmonic rays positioned
  * directly behind the billboarded memory cloud.
  */
-export function CloudBackglow({ size }: CloudBackglowProps) {
+export function CloudBackglow({
+  size,
+  skyMood = "daylight",
+}: CloudBackglowProps) {
   const meshRef = useRef<THREE.Mesh<
     THREE.PlaneGeometry,
     THREE.ShaderMaterial
   > | null>(null);
 
   const shaderMaterial = useMemo(() => {
+    const initial = SKY_MOOD_PRESETS.daylight.backglow;
     return new THREE.ShaderMaterial({
       vertexShader: BACKGLOW_VERTEX_SHADER,
       fragmentShader: BACKGLOW_FRAGMENT_SHADER,
@@ -345,11 +353,21 @@ export function CloudBackglow({ size }: CloudBackglowProps) {
       blending: THREE.AdditiveBlending,
       uniforms: {
         uTime: { value: 0 },
-        uInnerColor: { value: new THREE.Color("#fff1d4") },
-        uOuterColor: { value: new THREE.Color("#ffd7b0") },
+        uIntensity: { value: initial.intensity },
+        uInnerColor: { value: new THREE.Color(initial.innerColor) },
+        uOuterColor: { value: new THREE.Color(initial.outerColor) },
       },
     });
   }, []);
+
+  const targets = useMemo(() => {
+    const preset = SKY_MOOD_PRESETS[skyMood].backglow;
+    return {
+      innerColor: new THREE.Color(preset.innerColor),
+      outerColor: new THREE.Color(preset.outerColor),
+      intensity: preset.intensity,
+    };
+  }, [skyMood]);
 
   useEffect(() => {
     return () => {
@@ -357,9 +375,20 @@ export function CloudBackglow({ size }: CloudBackglowProps) {
     };
   }, [shaderMaterial]);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     if (meshRef.current) {
-      meshRef.current.material.uniforms.uTime.value = clock.getElapsedTime();
+      const safeDelta = Math.min(delta, 0.1);
+      const alpha = 1 - Math.exp(-safeDelta * 2.6);
+      const uniforms = meshRef.current.material.uniforms;
+
+      uniforms.uTime.value = clock.getElapsedTime();
+      uniforms.uInnerColor.value.lerp(targets.innerColor, alpha);
+      uniforms.uOuterColor.value.lerp(targets.outerColor, alpha);
+      uniforms.uIntensity.value = THREE.MathUtils.lerp(
+        uniforms.uIntensity.value,
+        targets.intensity,
+        alpha,
+      );
     }
   });
 

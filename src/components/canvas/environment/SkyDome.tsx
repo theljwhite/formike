@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { SKY_CONFIG } from "@/config/environment";
+import { SKY_CONFIG, SKY_MOOD_PRESETS } from "@/config/environment";
+import type { SkyMood } from "@/types";
 
 const SKY_VERTEX_SHADER = /* glsl */ `
   varying vec3 vWorldDirection;
@@ -21,6 +23,8 @@ const SKY_FRAGMENT_SHADER = /* glsl */ `
   uniform vec3 uNadirColor;
   uniform vec3 uSunGlowColor;
   uniform vec3 uSunDirection;
+  uniform float uSunHaloStrength;
+  uniform float uSunCoreStrength;
 
   varying vec3 vWorldDirection;
 
@@ -50,8 +54,8 @@ const SKY_FRAGMENT_SHADER = /* glsl */ `
 
     // Gentle sunlit scattering halo aligned with the key directional light.
     float sunDot = max(dot(dir, normalize(uSunDirection)), 0.0);
-    float wideHalo = pow(sunDot, 6.0) * 0.12;
-    float tightCore = pow(sunDot, 96.0) * 0.28;
+    float wideHalo = pow(sunDot, 6.0) * uSunHaloStrength;
+    float tightCore = pow(sunDot, 96.0) * uSunCoreStrength;
     color += uSunGlowColor * (wideHalo + tightCore);
 
     color += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
@@ -62,13 +66,24 @@ const SKY_FRAGMENT_SHADER = /* glsl */ `
   }
 `;
 
+interface SkyDomeProps {
+  skyMood?: SkyMood;
+}
+
 /**
  * Seamless 360° atmospheric sky dome with a serene gradient above and below
- * the horizon, soft solar scattering halo, and gradient dithering.
+ * the horizon, soft solar scattering halo, smooth mood transitions, and
+ * gradient dithering.
  */
-export function SkyDome() {
+export function SkyDome({ skyMood = "daylight" }: SkyDomeProps) {
+  const meshRef = useRef<THREE.Mesh<
+    THREE.SphereGeometry,
+    THREE.ShaderMaterial
+  > | null>(null);
+
   const material = useMemo(() => {
-    const sunDir = new THREE.Vector3(...SKY_CONFIG.sunDirection).normalize();
+    const initial = SKY_MOOD_PRESETS.daylight.sky;
+    const sunDir = new THREE.Vector3(...initial.sunDirection).normalize();
 
     return new THREE.ShaderMaterial({
       vertexShader: SKY_VERTEX_SHADER,
@@ -77,15 +92,31 @@ export function SkyDome() {
       depthWrite: false,
       fog: false,
       uniforms: {
-        uZenithColor: { value: new THREE.Color(SKY_CONFIG.colors.zenith) },
-        uMidSkyColor: { value: new THREE.Color(SKY_CONFIG.colors.midSky) },
-        uHorizonColor: { value: new THREE.Color(SKY_CONFIG.colors.horizon) },
-        uNadirColor: { value: new THREE.Color(SKY_CONFIG.colors.nadir) },
-        uSunGlowColor: { value: new THREE.Color(SKY_CONFIG.colors.sunGlow) },
+        uZenithColor: { value: new THREE.Color(initial.zenith) },
+        uMidSkyColor: { value: new THREE.Color(initial.midSky) },
+        uHorizonColor: { value: new THREE.Color(initial.horizon) },
+        uNadirColor: { value: new THREE.Color(initial.nadir) },
+        uSunGlowColor: { value: new THREE.Color(initial.sunGlow) },
         uSunDirection: { value: sunDir },
+        uSunHaloStrength: { value: initial.sunHaloStrength },
+        uSunCoreStrength: { value: initial.sunCoreStrength },
       },
     });
   }, []);
+
+  const targets = useMemo(() => {
+    const preset = SKY_MOOD_PRESETS[skyMood].sky;
+    return {
+      zenith: new THREE.Color(preset.zenith),
+      midSky: new THREE.Color(preset.midSky),
+      horizon: new THREE.Color(preset.horizon),
+      nadir: new THREE.Color(preset.nadir),
+      sunGlow: new THREE.Color(preset.sunGlow),
+      sunDirection: new THREE.Vector3(...preset.sunDirection).normalize(),
+      sunHaloStrength: preset.sunHaloStrength,
+      sunCoreStrength: preset.sunCoreStrength,
+    };
+  }, [skyMood]);
 
   useEffect(() => {
     return () => {
@@ -93,8 +124,35 @@ export function SkyDome() {
     };
   }, [material]);
 
+  useFrame((_, delta) => {
+    const mesh = meshRef.current;
+    if (!mesh) return;
+
+    const safeDelta = Math.min(delta, 0.1);
+    const alpha = 1 - Math.exp(-safeDelta * 2.6);
+    const uniforms = mesh.material.uniforms;
+
+    uniforms.uZenithColor.value.lerp(targets.zenith, alpha);
+    uniforms.uMidSkyColor.value.lerp(targets.midSky, alpha);
+    uniforms.uHorizonColor.value.lerp(targets.horizon, alpha);
+    uniforms.uNadirColor.value.lerp(targets.nadir, alpha);
+    uniforms.uSunGlowColor.value.lerp(targets.sunGlow, alpha);
+    uniforms.uSunDirection.value.lerp(targets.sunDirection, alpha).normalize();
+    uniforms.uSunHaloStrength.value = THREE.MathUtils.lerp(
+      uniforms.uSunHaloStrength.value,
+      targets.sunHaloStrength,
+      alpha,
+    );
+    uniforms.uSunCoreStrength.value = THREE.MathUtils.lerp(
+      uniforms.uSunCoreStrength.value,
+      targets.sunCoreStrength,
+      alpha,
+    );
+  });
+
   return (
     <mesh
+      ref={meshRef}
       name="sky-dome"
       material={material}
       renderOrder={-10}

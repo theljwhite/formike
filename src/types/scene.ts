@@ -36,6 +36,8 @@ export type MemorialZoneId =
 
 export type CameraInteractionMode = "orbit" | "pan";
 
+export type SkyMood = "daylight" | "golden-hour" | "twilight";
+
 export interface MemorialZoneAnchor {
   id: MemorialZoneId;
   /** World-space center reserved for future interactive models or media. */

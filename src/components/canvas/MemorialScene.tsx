@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { CameraControlsImpl } from "@react-three/drei";
-import type { CameraInteractionMode } from "@/types";
+import type { CameraInteractionMode, SkyMood } from "@/types";
 import { CameraRig } from "./CameraRig";
 import { MemorialEnvironment } from "./environment";
 import { ResponsiveCamera } from "./ResponsiveCamera";
@@ -11,6 +11,7 @@ import { SanctuaryZone } from "./zones";
 interface MemorialSceneProps {
   children?: ReactNode;
   cameraMode?: CameraInteractionMode;
+  skyMood?: SkyMood;
   onCameraReady?: (controls: CameraControlsImpl | null) => void;
 }
 
@@ -22,14 +23,15 @@ interface MemorialSceneProps {
 export function MemorialScene({
   children,
   cameraMode = "orbit",
+  skyMood = "daylight",
   onCameraReady,
 }: MemorialSceneProps) {
   return (
     <>
       <ResponsiveCamera />
       <CameraRig mode={cameraMode} onReady={onCameraReady} />
-      <MemorialEnvironment />
-      <SanctuaryZone />
+      <MemorialEnvironment skyMood={skyMood} />
+      <SanctuaryZone skyMood={skyMood} />
       {children}
     </>
   );

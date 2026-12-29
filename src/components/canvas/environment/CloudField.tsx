@@ -1,15 +1,16 @@
 "use client";
 
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { Cloud, Clouds } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import {
   CLOUD_CONFIG,
+  SKY_MOOD_PRESETS,
   type CloudBankDefinition,
 } from "@/config/environment";
 import { VIEWPORT_BREAKPOINTS } from "@/config/scene";
-import type { DeviceTier } from "@/types";
+import type { DeviceTier, SkyMood } from "@/types";
 
 function getDeviceTier(pixelWidth: number): DeviceTier {
   if (pixelWidth <= VIEWPORT_BREAKPOINTS.mobileMaxWidth) {
@@ -45,20 +46,33 @@ function renderCloudBank(bank: CloudBankDefinition, segmentScale: number) {
   );
 }
 
+interface CloudFieldProps {
+  skyMood?: SkyMood;
+}
+
 /**
  * Multi-layered, gently drifting volumetric-style cloud amphitheater built on
  * Drei's instanced `<Clouds>` system with a local organic puff texture.
  * Leaves the central sanctuary and radial memorial zones open for future content.
  */
-export function CloudField() {
+export function CloudField({ skyMood = "daylight" }: CloudFieldProps) {
+  const cloudsGroupRef = useRef<THREE.Group | null>(null);
+  const cloudMaterialRef = useRef<THREE.MeshBasicMaterial | null>(null);
   const outerLayerRef = useRef<THREE.Group | null>(null);
   const highLayerRef = useRef<THREE.Group | null>(null);
   const width = useThree((state) => state.size.width);
   const tier = getDeviceTier(width);
   const segmentScale = CLOUD_CONFIG.segmentScaleByTier[tier];
 
+  const targetTint = useMemo(
+    () => new THREE.Color(SKY_MOOD_PRESETS[skyMood].cloudFieldTint),
+    [skyMood],
+  );
+
   useFrame((_, delta) => {
     const safeDelta = Math.min(delta, 0.1);
+    const alpha = 1 - Math.exp(-safeDelta * 2.6);
+
     if (outerLayerRef.current) {
       outerLayerRef.current.rotation.y +=
         safeDelta * CLOUD_CONFIG.outerDriftSpeed;
@@ -67,11 +81,28 @@ export function CloudField() {
       highLayerRef.current.rotation.y +=
         safeDelta * CLOUD_CONFIG.highDriftSpeed;
     }
+
+    if (!cloudMaterialRef.current && cloudsGroupRef.current) {
+      cloudsGroupRef.current.traverse((obj) => {
+        if (
+          !cloudMaterialRef.current &&
+          obj instanceof THREE.InstancedMesh &&
+          obj.material instanceof THREE.MeshBasicMaterial
+        ) {
+          cloudMaterialRef.current = obj.material;
+        }
+      });
+    }
+
+    if (cloudMaterialRef.current) {
+      cloudMaterialRef.current.color.lerp(targetTint, alpha);
+    }
   });
 
   return (
     <group name="cloud-field">
       <Clouds
+        ref={cloudsGroupRef}
         material={THREE.MeshBasicMaterial}
         texture={CLOUD_CONFIG.textureUrl}
         limit={CLOUD_CONFIG.instanceLimit}

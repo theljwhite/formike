@@ -2,11 +2,16 @@
 
 import dynamic from "next/dynamic";
 import type { ReactNode } from "react";
-import { OverlayRoot, SceneControlPanel } from "@/components/overlay";
+import {
+  OverlayRoot,
+  SceneControlPanel,
+  SkyMoodSelector,
+} from "@/components/overlay";
 import {
   CameraControlProvider,
   useCameraControls,
 } from "./CameraControlContext";
+import { SkyMoodProvider, useSkyMood } from "./SkyMoodContext";
 
 const DynamicSceneCanvas = dynamic(
   () => import("@/components/canvas").then((mod) => mod.SceneCanvas),
@@ -33,13 +38,19 @@ function ExperienceShell({
   overlayChildren,
 }: MemorialExperienceProps) {
   const { mode, registerControls } = useCameraControls();
+  const { mood } = useSkyMood();
 
   return (
     <main className="relative h-dvh w-full overflow-hidden bg-background">
-      <DynamicSceneCanvas cameraMode={mode} onCameraReady={registerControls}>
+      <DynamicSceneCanvas
+        cameraMode={mode}
+        skyMood={mood}
+        onCameraReady={registerControls}
+      >
         {sceneChildren}
       </DynamicSceneCanvas>
       <OverlayRoot>
+        <SkyMoodSelector />
         <SceneControlPanel />
         {overlayChildren}
       </OverlayRoot>
@@ -49,12 +60,14 @@ function ExperienceShell({
 
 /**
  * Client boundary coordinating the dynamically loaded fullscreen 3D canvas,
- * camera interaction context, and layered HTML overlay shell.
+ * camera interaction context, sky mood context, and layered HTML overlay shell.
  */
 export function MemorialExperience(props: MemorialExperienceProps) {
   return (
     <CameraControlProvider>
-      <ExperienceShell {...props} />
+      <SkyMoodProvider>
+        <ExperienceShell {...props} />
+      </SkyMoodProvider>
     </CameraControlProvider>
   );
 }

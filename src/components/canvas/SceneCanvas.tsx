@@ -12,7 +12,7 @@ import { Canvas, type RootState } from "@react-three/fiber";
 import { PerformanceMonitor, type CameraControlsImpl } from "@react-three/drei";
 import { SCENE_CONFIG } from "@/config/scene";
 import { useWebGLSupport } from "@/hooks";
-import type { CameraInteractionMode } from "@/types";
+import type { CameraInteractionMode, SkyMood } from "@/types";
 import { MemorialScene } from "./MemorialScene";
 import { SceneErrorBoundary } from "./SceneErrorBoundary";
 import { SceneFallback } from "./SceneFallback";
@@ -21,6 +21,7 @@ interface SceneCanvasProps {
   children?: ReactNode;
   ariaLabel?: string;
   cameraMode?: CameraInteractionMode;
+  skyMood?: SkyMood;
   onCameraReady?: (controls: CameraControlsImpl | null) => void;
 }
 
@@ -33,6 +34,7 @@ export function SceneCanvas({
   children,
   ariaLabel = "Interactive 3D memorial space for Michael Linkenhoker",
   cameraMode = "orbit",
+  skyMood = "daylight",
   onCameraReady,
 }: SceneCanvasProps) {
   const isWebGLSupported = useWebGLSupport();
@@ -123,6 +125,7 @@ export function SceneCanvas({
           <Suspense fallback={null}>
             <MemorialScene
               cameraMode={cameraMode}
+              skyMood={skyMood}
               onCameraReady={onCameraReady}
             >
               {children}

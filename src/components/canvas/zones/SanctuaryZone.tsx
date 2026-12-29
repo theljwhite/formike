@@ -4,7 +4,7 @@ import { Suspense, useMemo } from "react";
 import { Sparkles } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { MEMORIAL_ZONES } from "@/config/environment";
-import type { DeviceTier } from "@/types";
+import type { DeviceTier, SkyMood } from "@/types";
 import {
   createParticleSizes,
   getDeviceTier,
@@ -17,11 +17,15 @@ const AMBIENT_SPARKLE_COUNTS: Record<DeviceTier, number> = {
   desktop: 75,
 };
 
+interface SanctuaryZoneProps {
+  skyMood?: SkyMood;
+}
+
 /**
  * Primary memorial zone holding the central floating memory cloud for
  * Michael Linkenhoker surrounded by a gentle ambient sparkle field.
  */
-export function SanctuaryZone() {
+export function SanctuaryZone({ skyMood = "daylight" }: SanctuaryZoneProps) {
   const width = useThree((state) => state.size.width);
   const tier = getDeviceTier(width);
   const ambientCount = AMBIENT_SPARKLE_COUNTS[tier];
@@ -42,6 +46,7 @@ export function SanctuaryZone() {
           focusOffset={[0.51, 0.56]}
           topText="R.I.P. 1994 - 2026"
           bottomText="Michael B. Linkenhoker"
+          skyMood={skyMood}
         />
       </Suspense>
 
