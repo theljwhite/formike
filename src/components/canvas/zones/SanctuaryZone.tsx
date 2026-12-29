@@ -8,6 +8,7 @@ import type { DeviceTier, SkyMood } from "@/types";
 import {
   createParticleSizes,
   getDeviceTier,
+  GodRays,
   MemoryCloud,
 } from "../memorial";
 
@@ -39,6 +40,11 @@ export function SanctuaryZone({ skyMood = "daylight" }: SanctuaryZoneProps) {
 
   return (
     <group name="zone-sanctuary">
+      <GodRays
+        position={[center[0], center[1] + 2, center[2] - 4]}
+        skyMood={skyMood}
+      />
+
       <Suspense fallback={null}>
         <MemoryCloud
           imageUrl="/images/mikefootball1.jpg"

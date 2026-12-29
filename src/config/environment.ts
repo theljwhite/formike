@@ -470,6 +470,12 @@ export interface SkyMoodPreset {
     outerColor: string;
     intensity: number;
   };
+  godRays: {
+    color: string;
+    opacity: number;
+    tiltZ: number;
+    tiltX: number;
+  };
   starOpacity: number;
 }
 
@@ -506,6 +512,12 @@ export const SKY_MOOD_PRESETS: Record<SkyMood, SkyMoodPreset> = {
       outerColor: "#ffd7b0",
       intensity: 1.0,
     },
+    godRays: {
+      color: "#fff4dc",
+      opacity: 0.13,
+      tiltZ: -0.24,
+      tiltX: 0.14,
+    },
     starOpacity: 0,
   },
   "golden-hour": {
@@ -539,6 +551,12 @@ export const SKY_MOOD_PRESETS: Record<SkyMood, SkyMoodPreset> = {
       innerColor: "#ffe3a8",
       outerColor: "#ff9e70",
       intensity: 1.3,
+    },
+    godRays: {
+      color: "#ffd591",
+      opacity: 0.19,
+      tiltZ: -0.36,
+      tiltX: 0.18,
     },
     starOpacity: 0.22,
   },
@@ -574,6 +592,12 @@ export const SKY_MOOD_PRESETS: Record<SkyMood, SkyMoodPreset> = {
       outerColor: "#8fb8ff",
       intensity: 1.45,
     },
+    godRays: {
+      color: "#a8cbff",
+      opacity: 0.09,
+      tiltZ: 0.22,
+      tiltX: 0.12,
+    },
     starOpacity: 1.0,
   },
 };
@@ -587,5 +611,5 @@ export interface SkyMoodOption {
 export const SKY_MOOD_OPTIONS: readonly SkyMoodOption[] = [
   { id: "daylight", label: "Daylight", shortLabel: "Day" },
   { id: "golden-hour", label: "Golden Hour", shortLabel: "Golden" },
-  { id: "twilight", label: "Starry Twilight", shortLabel: "Twilight" },
+  { id: "twilight", label: "Twilight", shortLabel: "Twilight" },
 ] as const;

@@ -7,9 +7,11 @@ export {
 } from "./environment";
 export {
   CloudBackglow,
+  GodRays,
   MemoryCloud,
   MemoryCloudAura,
   type CloudBackglowProps,
+  type GodRaysProps,
   type MemoryCloudAuraProps,
   type MemoryCloudProps,
 } from "./memorial";
